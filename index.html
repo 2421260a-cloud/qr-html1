@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>無理なダイエットはしてない？</title>
+
+<style>
+
+body{
+
+    margin:0;
+
+    font-family: "Hiragino Sans", sans-serif;
+
+    background:#ffe4f0;
+
+    text-align:center;
+
+}
+
+/* ヘッダー */
+
+.header-choco{
+
+    width:100%;
+
+    height:140px;
+
+    background:linear-gradient(#5a2b20, #3b1a12);
+
+    border-bottom-left-radius:50% 40px;
+
+    border-bottom-right-radius:50% 40px;
+
+    box-shadow:0 4px 10px rgba(0,0,0,0.2);
+
+}
+
+
+
+/* タイトルページ */
+
+#title-page{
+
+    margin-top:40px;
+
+}
+
+#title-page h1{
+
+    color:#5a2b20;
+
+    font-size:2.4em;
+
+    font-weight:bold;
+
+    text-shadow:1px 1px 2px rgba(0,0,0,0.2);
+
+}
+
+.start-btn{
+
+    margin-top:25px;
+
+    padding:15px 35px;
+
+    background:#ff7fa8;
+
+    border:none;
+
+    color:white;
+
+    border-radius:20px;
+
+    font-size:1.3em;
+
+    cursor:pointer;
+
+    box-shadow:0 6px 0 #cd5c82;
+
+}
+
+.start-btn:active{
+
+    transform:translateY(6px);
+
+    box-shadow:none;
+
+}
+
+
+
+/* カードフリップ */
+
+.quiz-container{
+
+    perspective: 1000px;
+
+    width:90%;
+
+    max-width:700px;
+
+    margin:50px auto;
+
+    position:relative;
+
+}
+
+.quiz-card{
+
+    width:100%;
+
+    background:white;
+
+    border-radius:20px;
+
+    padding:25px;
+
+    box-shadow:0 6px 15px rgba(0,0,0,0.2);
+
+    transition: transform 0.8s;
+
+    transform-style: preserve-3d;
+
+    position:relative;
+
+}
+
+.quiz-card.flipped{
+
+    transform: rotateY(180deg);
+
+}
+
+.quiz-front, .quiz-back{
+
+    backface-visibility: hidden;
+
+}
+
+.quiz-back{
+
+    position:absolute;
+
+    top:0;
+
+    left:0;
+
+    width:100%;
+
+    transform: rotateY(180deg);
+
+}
+
+
+
+/* テキスト */
+
+.question{
+
+    font-size:1.4em;
+
+    font-weight:bold;
+
+    color:#5a2b20;
+
+}
+
+.q-img{
+
+    width:220px;
+
+    margin:20px auto;
+
+    border-radius:15px;
+
+    border:3px solid #ffd1e0;
+
+}
+
+.btn{
+
+    padding:12px 25px;
+
+    margin:8px;
+
+    background:#ff7fa8;
+
+    border:none;
+
+    color:white;
+
+    border-radius:12px;
+
+    font-size:1.1em;
+
+    cursor:pointer;
+
+    box-shadow:0 4px 0 #cd5c82;
+
+}
+
+.btn:active{
+
+    transform:translateY(4px);
+
+    box-shadow:none;
+
+}
+
+.result{
+
+    margin-top:10px;
+
+    font-size:1.2em;
+
+    color:#5a2b20;
+
+    font-weight:bold;
+
+}
+
+.explanation{
+
+    margin-top:15px;
+
+    background:#ffeaf2;
+
+    padding:15px;
+
+    border-left:6px solid #ff7fa8;
+
+    border-radius:12px;
+
+    text-align:left;
+
+}
+
+.dialog{
+
+    margin-top:10px;
+
+    font-style:italic;
+
+    color:#7a5050;
+
+}
+
+#score-area{
+
+    margin-top:40px;
+
+    color:#5a2b20;
+
+    font-size:1.2em;
+
+}
+
+#score-area p.call{
+
+    font-style:italic;
+
+    color:#7a5050;
+
+    margin-top:10px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+
+
+<div class="header-choco"></div>
+
+
+
+<!-- タイトルページ -->
+
+<div id="title-page">
+
+    <h1>無理なダイエットはしてない？</h1>
+
+    <p style="color:#7a5050; font-size:1.1em; margin-top:15px;">
+
+        これは対話のクイズだよ。<br>
+
+        みんなで話し合いながら、正しい知識を確認していこうね♪
+
+    </p>
+
+    <button class="start-btn" id="start-btn">スタート</button>
+
+</div>
+
+
+
+<!-- クイズ画面 -->
+
+<div class="quiz-container" id="quiz" style="display:none;">
+
+  <div class="quiz-card" id="quiz-card">
+
+    <div class="quiz-front" id="quiz-front">
+
+      <!-- 質問・ボタン -->
+
+    </div>
+
+    <div class="quiz-back" id="quiz-back">
+
+      <!-- 解説・URL・呼びかけ・対話文 -->
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- スコア -->
+
+<div id="score-area" style="display:none;">
+
+    <h2>結果発表</h2>
+
+    <p id="score-text"></p>
+
+    <p class="call">体は大事にね💖</p>
+
+    <button class="start-btn" id="restart">もう一回やる</button>
+
+</div>
+
+
+
+<script>
+
+const imgs={
+
+    eat:"https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEidFa49GhDMIO-nv7DCpxyG_vZq_zloOs4TyA_Hv80p0gMLa_9BEVm1y3l0Wcjs56-0Wsxi8Juv8dSTf-CFs6KCyz7UGVtGj5cA3SXgK4qaZXhLaVpTXCUsWli1iPDyTqvCEBZvx1G6mshS/s894/building_sports_gym.png",
+
+    bike:"https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj3mBSIs2XfF9wVbgFJ7qTcTc_zbcL3PFs05ZyG_Pk5Z5Xeht0Eh5pdgoQp1izKMRLgvnLlakOMjq2yuRHVfE-oj3nXG-J6uBl2nQTqii7OcSzG3aBk5Z2HbrDZ8Crn_tG0nynimACh7qc/s1600/diet_before_after.png",
+
+    muscle:"https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiIiBG_7_CxNpwlgrtmCirYWBzrf4tvl_h5IiIUjzSkQBrqHybZE6g_Soeu695V-FloGH40yQDj8O_SMggi73Zwxai3T7UXziEuUSVjDyD1MFFF3dXWegu210EB4UeXXyBrXNSTYQawfuM/s800/insulin_woman.png",
+
+    stress:"https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEglsqr6QcVjc3FBeULDM6qMkYh6AfPWRRiFEOQq4PQ6jOejByY_QFAQqO3-1Fa7oYX7fBawGPx-lHpMvJYZXqfoddreJKbzwdUFeiBQmeIcJPNpLJT8v2yr9l2qQGQaLgUmCYfj2sW9cj0/s800/bicycle_woman.png",
+
+    water:"https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh4H1yiD2xfOOCRJSjYlXrqn-7NHdG5quhCvhRkZnfgP3NuC5eiw0PsAOEBMpPoSCk1KNUY_c4z6-PQLFOtb5lOeHt-8TLfktZdAqcNcBssj4Njfr8gcf3p1u3UU8LnZLNXAyVxtmCedfv_/s800/kinniku_hanasu.png",
+
+    rice:"https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjYeJtIUOKLdv-HWa4MMzpCJnMiEHJ_vb9Ca8i7thsCeiM1e4HWyKxx10mzI5JCx85IZHe9g07juk60re4l6dXMTIGetg0fRrQVUuqgL2LGYBcV06hlzG_vczr7o1QhFg7Ww9VvN94GXYU/s800/yakegui.png",
+
+    washoku:"https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjdpwgAIhV2fRXklfFcCQ2_ApOUYlziiza2F0n1Wf8Y9alI5QsOHLanI08CyqI_3VfJaCk7jNRYwVBOiBe9bCh4O_xnAKNLa48KNs8cvx5TxijxfcocHHjWamiSQYbCb0I1kit1ktmtcoFK/s1155/syokuji_girl_silent.png",
+
+    meat:"https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgEHTXMOKsO4Ne9u6YafvHGPKxwUUjC8ttV8ranJjvtDyyGAS4bk8JTgSRIH-rBALbO8VgRFJ4bIIx6AqE1gZhMFxkPxEAS7d3DrPmlRcKJxMIGNK95eJliLL7S0Dtx_PVpn47UsrgW4gaD/s800/cooking_onigiri_woman_tebukuro.png",
+
+    ball:"https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhVrur5zE36R3DrSpRRjjXqz8hIz1FAgn3BQXEqj-xws0J4JDKGoFSXp2b5rXgJKKeqsUB5wjXC9eHpbx_XAf2iohU8ZlV4Gh_PQ6Va0JO4gRgpoNHnlBjmQ7euy0q7X43Nb1-YtARQYHqM/s800/stress_woman.png",
+
+    real:"https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj-LaXkHsmwLbdllnq8u9_YF6Mp9DRGTxn7t-AKZCrs5b1aV9hyz4Kj2WWCamYEm0fB7pwhq_9PRcvoDL_R37XyR7jg-w7RXLBCZtA7GKSfYjEFd9jZPJtbxNJ51neho9ArnjY0xx-4Eaia/s800/character_water.png",
+
+};
+
+
+
+const quizzes=[
+
+{
+
+q:"食べる量を控えれば運動はいらない",
+
+c:false,
+
+img:imgs.eat,
+
+explanation:"食事を減らしても運動量が少ないと余ったエネルギーが脂肪に蓄積しやすいです。",
+
+url:"https://www.mhlw.go.jp/content/12200000/000963488.pdf",
+
+call:"体を動かしながら無理なく進めよう！",
+
+dialog:"今日、自分はどれくらい体を動かしたかな？友達と話してみよう。"
+
+},
+
+{
+
+q:"1ヶ月1〜2kgが健康的なペースである",
+
+c:true,
+
+img:imgs.bike,
+
+explanation:"急激に体重を落とすと筋肉が減り基礎代謝が低下します。ゆっくりが安全で持続しやすい。",
+
+url:"https://www.mhlw.go.jp/content/10900000/001206391.pdf",
+
+call:"ゆっくり痩せるほうが結果的にキレイになれるよ。",
+
+dialog:"自分の理想のペースを考えてみよう。友達にも聞いてみよう。"
+
+},
+
+{
+
+q:"極端なダイエットは推奨される",
+
+c:false,
+
+img:imgs.muscle,
+
+explanation:"下剤ダイエットや腸内洗浄などは健康リスクが高い方法です。",
+
+url:"https://www.mhlw.go.jp/content/10601000/001559953.pdf",
+
+call:"体重より健康を大切に。",
+
+dialog:"極端な方法を試した経験はあるかな？どう感じた？友達と話してみよう。"
+
+},
+
+{
+
+q:"自転車運動は短時間で劇的に痩せる",
+
+c:false,
+
+img:imgs.stress,
+
+explanation:"自転車は続けやすい運動ですが、短時間では消費カロリーが少ないです。",
+
+url:"https://www.mhlw.go.jp/content/001194020.pdf",
+
+call:"楽しく続けられる運動が一番効果的！",
+
+dialog:"自分が楽しい運動は何か考えてみよう。友達と話してみよう。"
+
+},
+
+{
+
+q:"筋肉が増えると代謝は上がる",
+
+c:true,
+
+img:imgs.water,
+
+explanation:"筋肉は代謝が高く、筋肉量が増えるとエネルギー消費が増えます。",
+
+url:"https://www.mhlw.go.jp/bunya/shakaihosho/iryouseido01/pdf/info03k-04-06.pdf",
+
+call:"細いだけじゃなく動ける身体を目指そう！",
+
+dialog:"筋トレや体を動かす習慣はあるかな？友達とアイデアを共有してみよう。"
+
+},
+
+{
+
+q:"早食いすると痩せる",
+
+c:false,
+
+img:imgs.rice,
+
+explanation:"早食いは満腹感が働く前に食べ過ぎやすいです。ゆっくり噛むのが大切。",
+
+url:"https://www.mhlw.go.jp/shingi/2007/03/dl/s0326-10m-013.pdf",
+
+call:"ゆっくり食べる小さな習慣が大きな変化に。",
+
+dialog:"今日の食事はゆっくり食べられたかな？友達と話してみよう。"
+
+},
+
+{
+
+q:"和食は脂質が少なめでヘルシー",
+
+c:true,
+
+img:imgs.washoku,
+
+explanation:"和食は野菜・魚・大豆製品中心で脂肪が少なめです。",
+
+url:"https://www.mhlw.go.jp/file/06-Seisakujouhou-10900000-Kenkoukyoku/0000129242.pdf",
+
+call:"バランスよく食べて、無理な制限は不要！",
+
+dialog:"今日の食事は和食？洋食？友達と比べてみよう。"
+
+},
+
+{
+
+q:"パンより白米のほうが脂質は少ない",
+
+c:true,
+
+img:imgs.meat,
+
+explanation:"ご飯は脂肪になりにくく腹持ちも良いです。",
+
+url:"https://www.mext.go.jp/content/20201225-mxt_kagsei-mext_01110_011.pdf",
+
+call:"正しい糖質は味方です。",
+
+dialog:"今日の主食は何だった？友達と比べてみるのも楽しいね。"
+
+},
+
+{
+
+q:"ストレスは太りやすさに影響する",
+
+c:true,
+
+img:imgs.ball,
+
+explanation:"ストレスが続くとホルモンバランスが崩れ、食欲増進や代謝低下が起こります。",
+
+url:"https://www.mhlw.go.jp/bunya/shakaihosho/iryouseido01/pdf/info03k-03.pdf",
+
+call:"心の健康も大切です。",
+
+dialog:"最近ストレスが多かった？どうやって解消してるか友達と話してみよう。"
+
+},
+
+{
+
+q:"水を飲むとむくむ",
+
+c:false,
+
+img:imgs.real,
+
+explanation:"むくみは水ではなく塩分や血行不良が原因です。水分を控えると逆にむくみやすい。",
+
+url:"https://www.kenkomie.or.jp/file/newsletter/k_202307.pdf",
+
+call:"水は敵じゃない。しっかり飲もう！",
+
+dialog:"今日どれくらい水を飲めたかな？友達と話してみよう。"
+
+}
+
+];
+
+
+
+let index=0;
+
+let score=0;
+
+
+
+const startBtn=document.getElementById("start-btn");
+
+const quizFront=document.getElementById("quiz-front");
+
+const quizBack=document.getElementById("quiz-back");
+
+const quizCard=document.getElementById("quiz-card");
+
+
+
+startBtn.onclick=()=>{
+
+    document.getElementById("title-page").style.display="none";
+
+    document.getElementById("quiz").style.display="block";
+
+    render();
+
+};
+
+
+
+function render(){
+
+    const q=quizzes[index];
+
+    quizFront.innerHTML=`
+
+        <div class="question">${index+1}｜${q.q}</div>
+
+        <div><img src="${q.img}" class="q-img"></div>
+
+        <button class="btn" onclick="check(true)">YES</button>
+
+        <button class="btn" onclick="check(false)">NO</button>
+
+    `;
+
+    quizBack.innerHTML="";
+
+}
+
+
+
+function check(ans){
+
+    const q=quizzes[index];
+
+    quizBack.innerHTML=`
+
+        <div class="result">${ans===q.c?"正解！🎉":"残念、不正解…"}</div>
+
+        <div class="explanation">
+
+            <p>${q.explanation}</p>
+
+            <p><a href="${q.url}" target="_blank">詳しくはこちら</a></p>
+
+            <p>${q.call}</p>
+
+        </div>
+
+        <div class="dialog">${q.dialog}</div>
+
+        <button class="btn" id="next-btn">${index<quizzes.length-1?"次へ":"結果を見る"}</button>
+
+    `;
+
+    if(ans===q.c) score++;
+
+    quizCard.classList.add("flipped");
+
+
+
+    document.getElementById("next-btn").onclick=()=>{
+
+        quizCard.classList.remove("flipped");
+
+        index++;
+
+        if(index<quizzes.length) render();
+
+        else showScore();
+
+    };
+
+}
+
+
+
+function showScore(){
+
+    document.getElementById("quiz").style.display="none";
+
+    document.getElementById("score-area").style.display="block";
+
+    document.getElementById("score-text").textContent=`あなたのスコア：${score}/${quizzes.length}`;
+
+}
+
+
+
+document.getElementById("restart").onclick=()=>location.reload();
+
+</script>
+
+</body>
+
+</html>
